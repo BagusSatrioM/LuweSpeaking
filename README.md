@@ -1,73 +1,84 @@
-# React + TypeScript + Vite
+# LuweSpeaking
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Platform AI untuk melatih kemampuan **public speaking** dan **debat** — langsung dari browser, tanpa instalasi.
 
-Currently, two official plugins are available:
+![LuweSpeaking Home](src/assets/screenshots/home.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+LuweSpeaking membantu kamu berlatih berbicara di depan umum dan berdebat lewat lawan AI yang kritis. Semua analisis berjalan di sisi klien (webcam + mikrofon browser) dengan umpan balik AI real-time. Cocok untuk mahasiswa, siswa, atau siapa saja yang ingin lebih percaya diri berbicara.
 
-## React Compiler
+## Dua Mode Latihan
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Public Speaking
+Latihan pidato dengan analisis visual langsung:
+- **Deteksi wajah real-time** via MediaPipe — kontak mata, senyum, dan postur tubuh dinilai otomatis.
+- **Transkripsi suara** via Web Speech API (Bahasa Indonesia).
+- **Feedback AI** berupa skor 1–10 (visual & verbal) plus saran bertahap sesuai detik waktu bicara.
 
-## Expanding the ESLint configuration
+### Debate Mode
+Debat melawan AI bernama "AI Rudi" yang selalu mengambil posisi berlawanan:
+- **3 level lawan**: Kasual, Akademik, Kompetitif.
+- **Deteksi logical fallacy** — AI menandai jatuhnya argumen.
+- **Skor argumen 1–10** per putaran.
+- **Voice** — balasan AI bisa dibacakan langsung.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+![Debate Setup](src/assets/screenshots/debate.png)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Teknologi
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+| Lapisan | Stack |
+| --- | --- |
+| Frontend | React 19 + TypeScript + Vite + Tailwind CSS |
+| State | Zustand |
+| Computer Vision | Google MediaPipe Tasks Vision |
+| Speech | Web Speech API |
+| AI | OpenRouter (Nemotron 3 Ultra / Gemma 4 `:free`) dengan fallback Groq LLaMA 3.3 70B |
+| Routing | React Router v7 |
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+AI dijalankan lewat rantai provider **gratis** (cost-first): OpenRouter model `:free` dicoba berurutan, lalu fallback ke Groq bila semua gagal. Tidak ada API berbayar yang wajib.
+
+## Cara Menjalankan (Lokal)
+
+```bash
+# 1. Install dependency
+npm install
+
+# 2. Salin file environment, isi API key gratis (OpenRouter / Groq)
+cp .env.example .env
+#   VITE_OPENROUTER_API_KEY=...   (wajib untuk debate & feedback)
+#   VITE_GROQ_API_KEY=...          (opsional, fallback)
+
+# 3. Jalankan dev server
+npm run dev
+# buka http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Catatan: Public Speaking butuh izin kamera & mikrofon. Debate butuh koneksi ke provider AI (key di `.env`).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Build Produksi
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run build      # tsc -b && vite build → dist/
+npm run preview    # cek hasil build secara lokal
 ```
+
+## Struktur Direktori
+
+```
+src/
+  pages/        HomePage, SpeakingPage, DebatePage
+  hooks/        useMediaPipe (CV), useSpeech (STT)
+  services/ai.ts  Orkestrasi provider AI + fallback
+  store/        Zustand state (riwayat sesi)
+  types/        Tipe data shared
+  assets/       Screenshot & aset statis
+```
+
+## Keamanan & Privasi
+
+- File `.env` (berisi API key) **tidak di-commit** — sudah masuk `.gitignore`.
+- Pemrosesan video/audio berjalan di browser pengguna; tidak ada rekaman yang diunggah ke server pihak ketiga.
+- Jangan pernah commit `.env` atau menaruh API key di source code.
+
+## Lisensi
+
+MIT
